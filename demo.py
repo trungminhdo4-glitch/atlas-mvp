@@ -1,53 +1,36 @@
-# demo.py
-from core.tangle import Tangle
+# demo.py - two nodes report energy, three later transactions confirm the reports, tokens are minted.
 from core.node import Node
+from core.tangle import Tangle
 from tokens.engine import TokenEngine
 
-tangle = Tangle()
-token_engine = TokenEngine(tangle)
-nodes = {}
 
-node1 = Node(tangle)
-nodes[node1.address] = node1
-print(f"✅ Node1 erstellt: {node1.address}")
+def main():
+    tangle = Tangle()
+    engine = TokenEngine(tangle)
+    genesis = Tangle.GENESIS_HASH
 
-node2 = Node(tangle)
-nodes[node2.address] = node2
-print(f"✅ Node2 erstellt: {node2.address}")
+    reports = [
+        Node("solar").create_energy_transaction(50, "solar_panel", genesis, genesis),
+        Node("wind").create_energy_transaction(30, "wind_turbine", genesis, genesis),
+    ]
+    for tx in reports:
+        tangle.add_transaction(tx)
+        print(f"Report from {tx.node_id}: {tx.get_energy_kwh():g} kWh, transaction {tx.hash[:8]}")
 
-tx1 = node1.submit_energy(50, "solar-panel")
-print(f"📨 Energie gemeldet (Node1): 50 kWh → TX {tx1.hash[:8]}...")
+    print(f"Minted before confirmation: {len(engine.process_confirmed_transactions())}")
 
-tx2 = node2.submit_energy(30, "wind-turbine")
-print(f"📨 Energie gemeldet (Node2): 30 kWh → TX {tx2.hash[:8]}...")
+    # A report counts as confirmed once three later transactions name it as a parent.
+    for n in range(3):
+        peer = Node(f"peer_{n}")
+        tangle.add_transaction(peer.create_energy_transaction(1, "hydro_plant", reports[0].hash, reports[1].hash))
 
-tx_hashes = [tx1.hash, tx2.hash]
-print(f"\n🔁 Starte Bestätigungsprozess für {len(tx_hashes)} Transaktionen...")
-for i in range(3):
-    for tx_hash in tx_hashes:
-        tangle.confirmations[tx_hash] += 1
-    print(f"  Bestätigung {i+1}/3 abgeschlossen")
+    for minted in engine.process_confirmed_transactions():
+        print(f"{minted['node']}: {minted['tokens']:g} tokens for {minted['kwh']:g} kWh")
 
-print("\n💰 Versuche, Tokens zu minten...")
-newly_minted = token_engine.process_confirmed_transactions()
-if newly_minted:
-    print("✅ Tokens erfolgreich gemint:")
-    for m in newly_minted:
-        print(f"   {m['node'][:8]}...: +{int(m['tokens'])} tokens ({m['kwh']} kWh)")
-else:
-    print("ℹ️  Keine neuen Tokens gemint (evtl. bereits verarbeitet oder nicht bestätigt)")
+    stats = tangle.get_stats()
+    print(f"Transactions {stats['total_transactions']}, confirmed {stats['confirmed_transactions']}, "
+          f"tips {stats['tips']}, nodes {stats['nodes']}")
 
-print("\n📊 Endgültige Token-Balances:")
-balances = token_engine.get_all_balances()
-if balances:
-    for addr, balance in balances.items():
-        print(f"   {addr}: {int(balance)} tokens")
-else:
-    print("   Keine Balances vorhanden")
-    
-print("\n📈 Tangle-Statistiken:")
-stats = tangle.get_stats()
-print(f"   Gesamt Transactions: {stats['total_transactions']}")
-print(f"   Bestätigte: {stats['confirmed_transactions']}")
-print(f"   Tips: {stats['tips']}")
-print(f"   Nodes: {stats['nodes']}")
+
+if __name__ == "__main__":
+    main()
