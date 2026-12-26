@@ -1,3 +1,7 @@
+from energy.contribution import EnergyContribution
+from energy.validator import EnergyValidator
+
+
 class TokenEngine:
     """Mintet Tokens für bestätigte Energie-Meldungen"""
     
@@ -21,17 +25,24 @@ class TokenEngine:
             if not tx.is_energy_contribution():
                 continue
             
-            amount_kwh = tx.get_energy_amount()
+            try:
+                contribution = EnergyContribution.from_transaction(tx.hash, tx.to_dict())
+            except (KeyError, TypeError, ValueError, OverflowError):
+                continue
+            if not EnergyValidator.validate_contribution(contribution):
+                continue
+            
+            amount_kwh = contribution.amount_kwh
             tokens = amount_kwh * self.KWH_TO_TOKEN_RATE
             
-            current_balance = self.balances.get(tx.node_address, 0)
-            self.balances[tx.node_address] = current_balance + tokens
+            current_balance = self.balances.get(tx.node_id, 0)
+            self.balances[tx.node_id] = current_balance + tokens
             
             self.processed_txs.add(tx.hash)
             
             newly_minted.append({
                 "tx_hash": tx.hash,
-                "node": tx.node_address,
+                "node": tx.node_id,
                 "kwh": amount_kwh,
                 "tokens": tokens
             })

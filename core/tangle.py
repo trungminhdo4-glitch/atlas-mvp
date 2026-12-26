@@ -44,7 +44,7 @@ class Tangle:
     
     def _update_confirmations(self, new_tx_hash):
         parents = self.parents.get(new_tx_hash, (None, None))
-        for parent in parents:
+        for parent in set(parents):  # one child is one confirmation, even if it names a parent twice
             if parent and parent != self.GENESIS_HASH:
                 self.confirmations[parent] += 1
     
@@ -91,5 +91,5 @@ class Tangle:
             "total_transactions": total,
             "confirmed_transactions": confirmed,
             "tips": len(self.tips),
-            "nodes": len(set(tx.node_address for tx in self.transactions.values()))
+            "nodes": len(set(tx.node_id for tx in self.transactions.values()))
         }

@@ -15,7 +15,7 @@ Atlas MVP demonstriert, wie erneuerbare Energieerzeuger (z. B. private Solaran
 - Jede **Energiemeldung** wird als **Transaktion** im DAG gespeichert.
 - Transaktionen werden durch neue Transaktionen **bestätigt** (Tip-Selection).
 - Nach **3 Bestätigungen** werden **Tokens** an den Node ausgezahlt (1 kWh = 10 Tokens).
-- Alles basiert auf **kryptografischen Signaturen** (ed25519).
+- Transaktionen sind über **SHA-256-Hashes** verkettet. **Signaturen werden noch nicht erzeugt oder geprüft**: `core/crypto.py` enthält nur eine Wallet-Klasse (ed25519), die im Ablauf nicht benutzt wird. Wer eine Meldung abgibt, ist also nicht nachgewiesen.
 
 💡 **Ziel**: Ein verständliches, ausführbares Modell – kein produktionsreifes System.
 

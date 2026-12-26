@@ -42,7 +42,7 @@ class DAG:
     
     def _update_confirmations(self, new_tx_hash: str) -> None:
         parents = self.parents.get(new_tx_hash, (None, None))
-        for parent in parents:
+        for parent in set(parents):  # one child is one confirmation, even if it names a parent twice
             if parent and parent != self.GENESIS_HASH:
                 self.confirmations[parent] += 1
     
