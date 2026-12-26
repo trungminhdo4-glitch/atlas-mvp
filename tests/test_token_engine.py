@@ -5,6 +5,8 @@ import unittest
 
 from core.node import Node
 from core.tangle import Tangle
+from core.transaction import Transaction
+from orchestration.coordinator import Coordinator
 from tokens.engine import TokenEngine
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,6 +36,26 @@ class TokenEngineTest(unittest.TestCase):
                 engine = TokenEngine(confirmed(amount))
                 self.assertEqual(engine.process_confirmed_transactions(), [])
                 self.assertEqual(engine.get_all_balances(), {})
+
+    def test_malformed_record_does_not_stop_the_mint_pass(self):
+        good = {"type": "energy_contribution", "amount_kwh": 50, "source_id": "solar_panel"}
+        cases = [(None, "a"), (["x"], "a"), ("text", "a"), ({**good, "amount_kwh": 10**400}, "a"), (good, ["a"])]
+        for payload, node in cases:
+            for name in ("engine", "coordinator"):
+                with self.subTest(payload=str(payload)[:40], node=node, name=name):
+                    if name == "engine":
+                        graph = Tangle()
+                        mint = TokenEngine(graph).process_confirmed_transactions
+                    else:
+                        coordinator = Coordinator()
+                        graph, mint = coordinator.dag, coordinator.process_minting
+                    genesis = graph.GENESIS_HASH
+                    reports = [Transaction(payload, genesis, genesis, node), Transaction(good, genesis, genesis, "solar")]
+                    for tx in reports:
+                        graph.add_transaction(tx)
+                    for n in range(3):
+                        graph.add_transaction(Transaction({"n": n}, reports[0].hash, reports[1].hash, "peer"))
+                    self.assertEqual(len(mint()), 1)
 
     def test_demo_runs_and_mints(self):
         run = subprocess.run([sys.executable, "demo.py"], cwd=ROOT, capture_output=True, text=True, timeout=30)

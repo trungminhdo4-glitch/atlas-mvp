@@ -44,7 +44,7 @@ class Transaction:
         }
     
     def is_energy_contribution(self) -> bool:
-        return self.payload.get("type") == "energy_contribution"
+        return isinstance(self.payload, dict) and self.payload.get("type") == "energy_contribution"
     
     def get_energy_kwh(self) -> float:
         if self.is_energy_contribution():

@@ -341,7 +341,7 @@ class Coordinator:
         for tx in confirmed_txs:
             try:
                 contrib = EnergyContribution.from_transaction(tx.hash, tx.to_dict())
-            except (KeyError, TypeError, ValueError):
+            except (KeyError, TypeError, ValueError, OverflowError):
                 # Malformed energy record (e.g. hand-edited persisted state):
                 # exclude it like any other invalid contribution instead of
                 # aborting the whole mint pass.

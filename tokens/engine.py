@@ -27,7 +27,7 @@ class TokenEngine:
             
             try:
                 contribution = EnergyContribution.from_transaction(tx.hash, tx.to_dict())
-            except (KeyError, TypeError, ValueError):
+            except (KeyError, TypeError, ValueError, OverflowError):
                 continue
             if not EnergyValidator.validate_contribution(contribution):
                 continue

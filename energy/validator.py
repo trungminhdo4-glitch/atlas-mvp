@@ -12,6 +12,8 @@ class EnergyValidator:
         # Basis-Validierung
         if contribution.amount_kwh <= 0:
             return False
+        if not isinstance(contribution.node_id, str):
+            return False
         if not contribution.node_id or not contribution.source_id:
             return False
         if not contribution.transaction_hash:
