@@ -24,7 +24,8 @@ class AtlasCLI(cmd.Cmd):
             print("🆕 Neues System gestartet")
         
         # Auto-save on exit
-        atexit.register(self.coordinator.save_state)
+        # Look the coordinator up at exit: clear_state replaces it.
+        atexit.register(lambda: self.coordinator.save_state())
     
     def do_create_node(self, arg):
         """Erstelle einen Node: create_node <node_id>"""
@@ -197,11 +198,18 @@ class AtlasCLI(cmd.Cmd):
         """Beende die CLI"""
         return self.do_quit(arg)
     
+    def do_EOF(self, arg):
+        """Beende die CLI am Ende der Eingabe (Strg+D, Pipe)"""
+        return self.do_quit(arg)
+    
     def do_clear_state(self, arg):
         """Lösche gespeicherten Zustand und starte neu"""
         if os.path.exists(self.coordinator.STATE_FILE):
             os.remove(self.coordinator.STATE_FILE)
-        print("🗑️  Zustand gelöscht. Starte neu mit 'quit' und erneutem Start.")
+        # quit and the exit hook save the coordinator, so the old one must go too.
+        self.coordinator = Coordinator()
+        self.current_node = None
+        print("🗑️  Zustand gelöscht. Neues System gestartet.")
     
     def default(self, line):
         if line.strip():
