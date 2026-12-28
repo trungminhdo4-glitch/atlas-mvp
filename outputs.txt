@@ -106,7 +106,7 @@ Keine Nodes erstellt
 
 
 (venv) PS D:\atlas mvp> python run.py
-C:\Users\farme\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'D:\\atlas mvp\\run.py': [Errno 2] No such file or directory
+C:\Users\<user>\AppData\Local\Programs\Python\Python312\python.exe: can't open file 'D:\\atlas mvp\\run.py': [Errno 2] No such file or directory
 (venv) PS D:\atlas mvp> python run.py
 Minted tokens for 1 contributions
 System state: {'dag_stats': {'total_transactions': 2, 'tips': 1, 'nodes': 2}, 'token_stats': {'total_supply': 300.0, 'holders': 1}, 'compute_stats': {'queue_length': 0}}
@@ -157,7 +157,7 @@ execute_job  list_nodes  set_node  submit_energy
   File "D:\atlas mvp\cli.py", line 187, in <module>
     print(f"   {node_id}{marker}")
 ^^^^^^^^^^^^^^^^
-  File "C:\Users\farme\AppData\Local\Programs\Python\Python312\Lib\cmd.py", line 126, in cmdloop
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\cmd.py", line 126, in cmdloop
     line = input(self.prompt)
            ^^^^^^^^^^^^^^^^^^
 KeyboardInterrupt
@@ -204,7 +204,7 @@ execute_job  list_nodes  set_node  submit_energy
   File "D:\atlas mvp\cli.py", line 187, in <module>
     print(f"   {node_id}{marker}")
 ^^^^^^^^^^^^^^^^
-  File "C:\Users\farme\AppData\Local\Programs\Python\Python312\Lib\cmd.py", line 126, in cmdloop
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\cmd.py", line 126, in cmdloop
     line = input(self.prompt)
            ^^^^^^^^^^^^^^^^^^
 KeyboardInterrupt
@@ -249,7 +249,7 @@ Willkommen bei Atlas Post-MVP CLI. Tippe 'help' oder '?' für Hilfe.
 (atlas) Traceback (most recent call last):
   File "D:\atlas mvp\cli.py", line 215, in <module>
     AtlasCLI().cmdloop()
-  File "C:\Users\farme\AppData\Local\Programs\Python\Python312\Lib\cmd.py", line 126, in cmdloop
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\cmd.py", line 126, in cmdloop
     line = input(self.prompt)
            ^^^^^^^^^^^^^^^^^^
 KeyboardInterrupt
